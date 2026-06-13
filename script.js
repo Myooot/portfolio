@@ -1,12 +1,11 @@
 /* ============================================================
-   KIRT CORPUZ — Abyssal Liquid Glass · Vol.02
-   Reveals · nav state · specular tracking · pointer tilt
+   AIMY REMOROSA — Editorial Studio
+   Reveals · nav state · copy email · project & certificate lightbox
    ============================================================ */
 
 (() => {
   "use strict";
 
-  const fine = window.matchMedia("(pointer: fine)").matches;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Staggered scroll reveals ---------- */
@@ -29,7 +28,7 @@
     reveals.forEach((el) => el.classList.add("is-in"));
   }
 
-  /* ---------- Nav: darken glass once scrolled ---------- */
+  /* ---------- Nav: solidify once scrolled ---------- */
   const nav = document.querySelector(".nav");
   let ticking = false;
 
@@ -67,24 +66,9 @@
     });
   }
 
-  /* ---------- Specular highlight follows the cursor ---------- */
-  if (fine && !calm) {
-    document.querySelectorAll(".glass").forEach((el) => {
-      el.addEventListener("pointermove", (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-        el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
-      });
-      el.addEventListener("pointerleave", () => {
-        el.style.removeProperty("--mx");
-        el.style.removeProperty("--my");
-      });
-    });
-  }
-
   /* ---------- Copy email to clipboard + toast ---------- */
   const toast = document.createElement("div");
-  toast.className = "toast glass mono";
+  toast.className = "toast mono";
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
   document.body.appendChild(toast);
@@ -121,31 +105,6 @@
         .catch(() => showToast("Couldn’t copy — " + el.dataset.copyEmail));
     });
   });
-
-  /* ---------- Liquid 3D tilt on glass cards ---------- */
-  const MAX_TILT = 5; /* degrees */
-
-  if (fine && !calm) {
-    document.querySelectorAll(".tilt").forEach((el) => {
-      el.addEventListener("pointerenter", () => {
-        el.classList.add("is-tilting");
-      });
-      el.addEventListener("pointermove", (e) => {
-        const r = el.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        el.style.setProperty("--ry", `${(px * MAX_TILT * 2).toFixed(2)}deg`);
-        el.style.setProperty("--rx", `${(-py * MAX_TILT * 2).toFixed(2)}deg`);
-      });
-      el.addEventListener("pointerleave", () => {
-        /* drop the fast-tracking transition so the reset below
-           glides back with the springy .tilt transition */
-        el.classList.remove("is-tilting");
-        el.style.removeProperty("--rx");
-        el.style.removeProperty("--ry");
-      });
-    });
-  }
 
   /* ---------- Project gallery lightbox ---------- */
   const GALLERIES = {
@@ -293,9 +252,7 @@
       const src = cert.dataset.cert;
       const title =
         cert.querySelector(".cert__title")?.textContent.trim() || "Certificate";
-      const activate = (e) => {
-        /* let the VERIFY link do its own thing */
-        if (e && e.target.closest(".cert__verify")) return;
+      const activate = () => {
         if (src) open({ title, images: [src] });
         else showToast("Certificate image coming soon");
       };
@@ -305,7 +262,7 @@
       cert.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          activate(e);
+          activate();
         }
       });
     });
